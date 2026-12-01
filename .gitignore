@@ -1,0 +1,10 @@
+# Local test artifacts
+_testhome*/
+_fakebin*/
+_*.log
+*.tmp
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+desktop.ini
