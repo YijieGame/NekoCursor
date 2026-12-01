@@ -1,10 +1,10 @@
-# UbuntuCursor
+# NekoCursor
 
 一键为 **Ubuntu 24.04 + KDE Plasma** 安装自定义鼠标光标主题的脚本。
 
 主文件：[`Install.sh`](Install.sh) · 效果预览：[`preview.png`](preview.png)
 
-![UbuntuCursor preview](preview.png)
+![NekoCursor preview](preview.png)
 
 `Install.sh` 是**完全自包含**的：Python 生成器、内置的三套素材（普通箭头 / 等待 / 文本 I-beam）和全部逻辑都在一个文件里，不需要联网、`sudo`、Pillow、ImageMagick 或 `xcursorgen`。运行时仍会优先读取同目录 `Assets/` 中的 PNG。
 
@@ -119,10 +119,10 @@ chmod +x Install.sh
 
 1. 检测显示器分辨率、KDE 全局缩放；
 2. 从 `Assets/`（没有则用脚本内置的三套素材）生成多尺寸 XCursor；
-3. 安装到 `~/.icons/UbuntuCursor/`；
+3. 安装到 `~/.icons/NekoCursor/`；
 4. 写入 `~/.config/kcminputrc` 的 `[Mouse] cursorTheme/cursorSize`；
 5. 调用 `plasma-apply-cursortheme`（如果存在）并发送 KDE `CursorChanged` D-Bus 信号；
-6. 保存原始主题/尺寸到 `~/.config/ubuntucursor/state.env`，供卸载恢复。
+6. 保存原始主题/尺寸到 `~/.config/nekocursor/state.env`，供卸载恢复。
 
 立即生效的情况：KWin / 桌面 / 新启动的应用。部分 Firefox、Electron、GTK 应用可能只在重启后刷新；注销再登录一定生效。
 
@@ -151,11 +151,11 @@ chmod +x Install.sh
 
 行为：
 
-- 只有当前主题仍是 `UbuntuCursor` 时，才恢复安装前的 `cursorTheme`；否则保留你自己后来改的主题；
+- 只有当前主题仍是 `NekoCursor` 时，才恢复安装前的 `cursorTheme`；否则保留你自己后来改的主题；
 - 只有当前尺寸仍等于安装时的尺寸时，才恢复原尺寸；
 - 如果原主题已被删除，则删除配置键回到 KDE 默认；
 - 原来没有 `cursorTheme`/`cursorSize` 键的，会删除这两个键，而不是伪造一个值；
-- 删除 `~/.icons/UbuntuCursor` 和 `~/.config/ubuntucursor`；
+- 删除 `~/.icons/NekoCursor` 和 `~/.config/nekocursor`；
 - 不会删除 `~/.config/kcminputrc` 其他内容（其他组、注释、无关键都保留）。
 
 手动确认：
@@ -203,27 +203,27 @@ chmod +x Install.sh
 
 逐项检查：
 
-1. **主题出现**：系统设置 → 外观 → 光标，列表中应有 `UbuntuCursor`；尺寸下拉框应能看到 12–168 px 多档。
+1. **主题出现**：系统设置 → 外观 → 光标，列表中应有 `NekoCursor`；尺寸下拉框应能看到 12–168 px 多档。
    ```bash
-   plasma-apply-cursortheme --list-themes | grep UbuntuCursor
+   plasma-apply-cursortheme --list-themes | grep NekoCursor
    ```
 2. **配置正确**：
    ```bash
-   kreadconfig5 --file kcminputrc --group Mouse --key cursorTheme   # UbuntuCursor
+   kreadconfig5 --file kcminputrc --group Mouse --key cursorTheme   # NekoCursor
    kreadconfig5 --file kcminputrc --group Mouse --key cursorSize    # 24/28/32/40/48...
    ```
    Plasma 6 使用 `kreadconfig6`。
 3. **文件完整**：
    ```bash
-   ls -l ~/.icons/UbuntuCursor/cursors/
-   file ~/.icons/UbuntuCursor/cursors/left_ptr
+   ls -l ~/.icons/NekoCursor/cursors/
+   file ~/.icons/NekoCursor/cursors/left_ptr
    ```
    预期同时存在 `left_ptr`、`default`、`arrow`、`top_left_arrow`、`text`、`xterm`、`ibeam`、`wait`、`watch`；`file` 识别为 X11 cursor 数据。
 4. **尺寸数量**（可选，使用 Python 直接数 Xcursor TOC）：
    ```bash
    python3 - <<'PY'
    import pathlib, struct
-   p = pathlib.Path.home()/'.icons/UbuntuCursor/cursors/left_ptr'
+   p = pathlib.Path.home()/'.icons/NekoCursor/cursors/left_ptr'
    b = p.read_bytes()
    n = struct.unpack_from('<I', b, 12)[0]
    sizes = sorted({struct.unpack_from('<I', b, 16+i*12+4)[0] for i in range(n)})
@@ -239,13 +239,13 @@ chmod +x Install.sh
    ```bash
    ./Install.sh --uninstall
    kreadconfig5 --file kcminputrc --group Mouse --key cursorTheme  # 应回到安装前
-   test ! -e ~/.icons/UbuntuCursor && echo "theme removed"
+   test ! -e ~/.icons/NekoCursor && echo "theme removed"
    ./Install.sh --uninstall   # 再跑一次，应提示“无需卸载”
    ```
 10. **失败路径**：
     - `sudo ./Install.sh` 应拒绝；
     - `./Install.sh --size 999` 应拒绝；
-    - 预先创建没有 `.ubuntucursor-theme` 标记的 `~/.icons/UbuntuCursor`，安装应拒绝覆盖。
+    - 预先创建没有 `.nekocursor-theme` 标记的 `~/.icons/NekoCursor`，安装应拒绝覆盖。
 
 ### 4. 当前工作区已完成的测试
 
@@ -270,7 +270,7 @@ chmod +x Install.sh
 
 ## 技术细节
 
-- 主题目录：`~/.icons/UbuntuCursor/`（KDE 的 XCursor 搜索路径是 `~/.icons`，不是 `~/.local/share/icons`）。
+- 主题目录：`~/.icons/NekoCursor/`（KDE 的 XCursor 搜索路径是 `~/.icons`，不是 `~/.local/share/icons`）。
 - 每个 `.cursor` 文件包含 25 个图像帧，图像宽高等于名义尺寸，热点在图像内；ALPHA 预乘、BGRA 小端像素。
 - 生成的 `index.theme` 的 `Inherits` 指向安装前的主题（例如 `breeze_cursors`），所以没提供的角色会自然继承。
 - 自动衬底仅对“深色、细线、低覆盖率的单色素材”生效，不改变形状和热点；`--no-contrast` 可关闭。
